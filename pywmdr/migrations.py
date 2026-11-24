@@ -111,7 +111,7 @@ class Migration:
 
         val = xpath_(facility, './/wmdr:ObservingFacility/gml:identifier')
         # FIXME: implement centre-id generation once defined
-        wmdr2['id'] = f'urn:wmo:md:int-wmo-test:{val}'
+        wmdr2['id'] = f'urn:wmo:md:int-wigos-test:{val}'
 
         val = xpath_(facility, './/wmdr:geospatialLocation//gml:Point/gml:pos')
 
