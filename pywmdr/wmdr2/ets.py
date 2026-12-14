@@ -33,7 +33,7 @@ from pywmdr.bundle import WMDR2_FILES
 from pywmdr.codelists import WMDSCodelists
 from pywmdr.errors import TestSuiteError
 from pywmdr.util import (get_current_datetime_rfc3339, get_package_version,
-                         get_userdir)
+                         get_userdir, yaml_load)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -258,7 +258,7 @@ class WMDR2TestSuite:
         else:
             if centre_id not in self.th.topics[3]:
                 status['code'] = 'FAILED'
-                status['message'] = f'Invalid centre_id: {centre_id}'
+                status['message'] = f'Invalid centre-id: {centre_id}'
 
                 if self.relax_centre_id_checks:
                     status['code'] = 'WARNING'
@@ -269,6 +269,8 @@ class WMDR2TestSuite:
             status['code'] = 'FAILED'
             status['message'] = 'Invalid characters in id'
             return status
+
+        LOGGER.debug('Validating WSI format')
 
         local_identifier = identifier_tokens[-1]
 
@@ -282,6 +284,34 @@ class WMDR2TestSuite:
             status['code'] = 'FAILED'
             status['message'] = 'Invalid WSI'
             return status
+
+        LOGGER.debug('Validating WSI allocation')
+
+        centre_id_wsi_allocation = get_userdir() / 'wmdr2' / 'wigos_nodes_wsi.yml'  # noqa
+
+        if not centre_id_wsi_allocation.exists():
+            msg = "centre-id to WSI allocation lookup missing. Run 'pywmdr bundle sync' to cache"  # noqa
+            LOGGER.error(msg)
+            raise RuntimeError(msg)
+
+        with centre_id_wsi_allocation.open() as fh:
+            centre_id_wsi_allocation_lookup = yaml_load(fh)
+            if not centre_id.endswith('-test'):
+                is_wsi_allocation_valid = False
+                if centre_id not in centre_id_wsi_allocation_lookup:
+                    status['code'] = 'FAILED'
+                    status['message'] = 'centre-id not found for WSI allocation validation'  # noqa
+                    return status
+
+                for wsi_pattern in centre_id_wsi_allocation_lookup[centre_id]['wsi_patterns']:  # noqa
+                    if re.search(wsi_pattern, local_identifier) is not None:
+                        is_wsi_allocation_valid = True
+                        break
+
+                if not is_wsi_allocation_valid:
+                    status['code'] = 'FAILED'
+                    status['message'] = 'Invalid WSI allocation'
+                    return status
 
         return status
 
