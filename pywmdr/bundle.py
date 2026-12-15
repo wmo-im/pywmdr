@@ -107,7 +107,7 @@ def sync(ctx, verbosity):
         fh.write(urlopen_(f'{IANA_URL}').read())
 
     LOGGER.debug('Downloading centre-id to WSI allocation lookup')
-    CENTRE_ID_WSI_ALLOCATION_URL = 'https://raw.githubusercontent.com/golfvert/oscar-export/refs/heads/main/wsi_mapping/wigos_nodes_wsi.yml'  # noqa
+    CENTRE_ID_WSI_ALLOCATION_URL = 'https://raw.githubusercontent.com/golfvert/oscar-export/refs/heads/main/wsi_mapping/results/wigos_nodes_wsi.yml'  # noqa
     centre_id_wsi_allocation_file = WMDR2_FILES_TEMP / 'wigos_nodes_wsi.yml'
     with centre_id_wsi_allocation_file.open('wb') as fh:
         fh.write(urlopen_(f'{CENTRE_ID_WSI_ALLOCATION_URL}').read())
