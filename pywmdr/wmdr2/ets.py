@@ -303,8 +303,17 @@ class WMDR2TestSuite:
                     status['message'] = 'centre-id not found for WSI allocation validation'  # noqa
                     return status
 
-                for wsi_pattern in centre_id_wsi_allocation_lookup[centre_id]['wsi_patterns']:  # noqa
-                    if re.search(wsi_pattern, local_identifier) is not None:
+                accepts = centre_id_wsi_allocation_lookup[centre_id]['wsi-patterns'].get('accept', [])  # noqa
+                rejects = centre_id_wsi_allocation_lookup[centre_id]['wsi-patterns'].get('reject', [])  # noqa
+
+                for reject in rejects:
+                    if re.search(reject, local_identifier) is not None:
+                        status['code'] = 'FAILED'
+                        status['message'] = 'Rejected WSI allocation'
+                        return status
+
+                for accept in accepts:
+                    if re.search(accept, local_identifier) is not None:
                         is_wsi_allocation_valid = True
                         break
 
