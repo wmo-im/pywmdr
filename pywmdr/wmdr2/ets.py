@@ -173,10 +173,10 @@ class WMDR2TestSuite:
         LOGGER.debug('Validating against codelisted values')
 
         codelisted_values.append(
-            ('facilityType', [self.record['properties']['facilityType']]))
+            ('facilityType', [self.record['properties'].get('facilityType')]))
 
         codelisted_values.append(
-            ('wmoRegion', [self.record['properties']['wmoRegion']]))
+            ('wmoRegion', [self.record['properties'].get('wmoRegion')]))
 
         for territory in self.record['properties'].get('territories', []):
             codelisted_values.append(('territory', [territory['territory']]))
