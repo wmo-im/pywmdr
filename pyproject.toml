@@ -32,6 +32,7 @@ dependencies = [
     "jsonschema",
     "lxml",
     "pywis-topics",
+    "pyyaml",
     "rfc3339-validator",
     "rfc3987",
     "shapely"
